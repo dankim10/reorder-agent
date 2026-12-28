@@ -22,3 +22,13 @@ Honest weekly notes: what shipped, what I learned, what broke.
 - Updated eval E001 to encode the policy (120-160 units) and recorded the reason in the scenario and the decision log. This is a deliberate policy change, not a loosened test to make the score look better.
 - **Eval pass rate: 5/5 (100%)**, up from 4/5.
 - Open risk: the same 4-week policy may over-order slow movers or short-shelf-life products. Next eval to add: a slow mover near its reorder point, and a short-shelf-life SKU.
+
+## 2026-12-28: Lab 1, a failing eval for slow movers
+- Added eval E006: a slow mover (about 3 a week, 5 on hand, 7-day lead time).
+- Decision (Dan): hold ~2 weeks of cover on slow sellers, so order 1. Reason: reduce inventory costs; it isn't worth tying up capital in slow-moving stock.
+- **Eval pass rate: 5/6 (83%)**, down from 5/5. This drop is on purpose: the code orders 7 because it uses the fast-mover policy (~4 weeks) for every product.
+- Tested before deciding: 2, 3 and 4 weeks of cover order 1, 4 and 7 units.
+- Trade-off found: over 12 simulated weeks at steady demand, the 2-week rule places 12 orders against 6 at 4 weeks.
+- Learned: one global setting can't serve both. Dropping every product to 2 weeks would cut the best-seller order in E001 from 141 to 60 and break that policy.
+- Next (Lab 2): give slow movers their own cover target without changing fast movers.
+- Done from a phone: Dan made the call by chat; Claude ran the tests and wrote the change.
