@@ -4,3 +4,5 @@
 {"id": "E004", "name": "missing sales data", "sku": "PRE-003", "weekly_sales": [], "on_hand": 15, "lead_time_days": 7, "expect": {"reorder": null, "flags": ["insufficient_data"]}}
 {"id": "E005", "name": "zero stock, steady demand (stockout)", "sku": "FLW-022", "weekly_sales": [15, 14, 0, 0], "on_hand": 0, "lead_time_days": 10, "expect": {"reorder": true, "flags": ["stockout_suppressed_demand"]}}
 {"id": "E006", "name": "slow mover near reorder point", "sku": "EDB-021", "weekly_sales": [3, 2, 4, 3], "on_hand": 5, "lead_time_days": 7, "expect": {"reorder": true, "qty_min": 1, "qty_max": 2, "flags": []}, "note": "Policy (2026-12-28): hold ~2 weeks of cover on slow movers, so cash isn't tied up in slow-moving stock. Fast movers stay at ~4 weeks (E001)."}
+{"id": "E007", "name": "just under the slow-mover line", "sku": "TST-007", "weekly_sales": [4, 4, 4, 4], "on_hand": 6, "lead_time_days": 7, "expect": {"reorder": true, "qty_min": 1, "qty_max": 2, "flags": []}}
+{"id": "E008", "name": "on the line counts as fast", "sku": "TST-008", "weekly_sales": [5, 5, 5, 5], "on_hand": 8, "lead_time_days": 7, "expect": {"reorder": true, "qty_min": 10, "qty_max": 14, "flags": []}}

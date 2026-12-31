@@ -19,6 +19,8 @@ from statistics import median
 SAFETY_WEEKS = 1.0      # buffer on top of lead-time demand
 TARGET_WEEKS = 2.0      # stock to have on hand after the order lands
 SPIKE_RATIO = 2.0       # a week above 2x the usual is treated as a spike
+SLOW_BELOW_UNITS = 5    # selling fewer than this a week makes a product a slow mover
+SLOW_TOTAL_WEEKS = 2.0  # slow movers: stock to hold in total when ordering
 
 
 def estimate_velocity(weekly_sales, on_hand):
@@ -62,13 +64,19 @@ def recommend(sku, weekly_sales, on_hand, lead_time_days):
                 "days_of_cover": round(days_of_cover, 1),
                 "reason": f"{days_of_cover:.0f} days of cover is above the reorder point."}
 
-    target = velocity * (lead_weeks + SAFETY_WEEKS + TARGET_WEEKS)
+    slow = velocity < SLOW_BELOW_UNITS
+    if slow:
+        # Never target less than the reorder point, or long lead times would run dry.
+        cover_weeks = max(SLOW_TOTAL_WEEKS, lead_weeks + SAFETY_WEEKS)
+    else:
+        cover_weeks = lead_weeks + SAFETY_WEEKS + TARGET_WEEKS
+    target = velocity * cover_weeks
     qty = max(0, round(target - on_hand))
     return {"sku": sku, "reorder": True, "qty": qty, "flags": flags,
             "days_of_cover": round(days_of_cover, 1) if days_of_cover != float("inf") else None,
             "reason": (f"Selling ~{velocity:.0f}/week with {on_hand} on hand "
-                       f"and a {lead_time_days}-day lead time. Order {qty} to cover "
-                       f"lead time + {SAFETY_WEEKS:.0f} week buffer + {TARGET_WEEKS:.0f} weeks.")}
+                       f"and a {lead_time_days}-day lead time. Order {qty}: "
+                       f"{'slow' if slow else 'fast'} mover, {cover_weeks:.1f} weeks of cover.")}
 
 
 def load_weekly_sales(path):
